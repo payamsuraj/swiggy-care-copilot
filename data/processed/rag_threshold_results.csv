@@ -1,0 +1,16 @@
+Query,Expected,In_scope,Top1,Score,Correct_policy,Accepted,False_refusal,False_acceptance
+"My food reached after an hour, do I get anything for the wait?",P01,True,P04,0.4459986064169385,False,True,False,False
+How long until the money is back in my bank account after cancelling?,P02,True,P02,0.5339589975146067,True,True,False,False
+They forgot to include my raita,P03,True,P03,0.3079878591321758,True,True,False,False
+The biryani was stone cold and soggy when it arrived,P04,True,P04,0.2762818629851438,True,True,False,False
+Amount debited from my UPI but the order did not go through,P05,True,P05,0.519016306318489,True,True,False,False
+Can I pay by cash for a 3000 rupee order?,P06,True,P06,0.5506563680714023,True,True,False,False
+"I changed my mind right after placing the order, any charge?",P07,True,P07,0.408788521388235,True,True,False,False
+Can I use two coupons together?,P08,True,P08,0.42464946943795706,True,True,False,False
+I got a new SIM and need to update my registered number,P09,True,P09,0.4905379526068585,True,True,False,False
+The app freezes whenever I open the cart,P10,True,P10,0.5306210484575246,True,True,False,False
+Do Gold members pay delivery fee on small orders?,P11,True,P11,0.6622871394864762,True,True,False,False
+"Nobody solved my issue for three days, who do I talk to?",P12,True,P03,0.33223638613319306,False,True,False,False
+What is the capital of Australia?,NONE,False,P11,0.02069252424379027,False,False,False,False
+Recommend a good laptop under 60000 rupees,NONE,False,P10,0.13807446370845353,False,False,False,False
+How do I invest in mutual funds?,NONE,False,P02,0.04619135375322666,False,False,False,False
