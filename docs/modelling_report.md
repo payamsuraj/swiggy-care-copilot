@@ -172,3 +172,167 @@ ROC-AUC measures ranking performance across thresholds and is useful when the po
 - models/model_v1.pkl
 
 <!-- BASELINE_END -->
+
+<!-- TUNING_START -->
+## 3. Hyperparameter tuning
+
+Both searches use five-fold stratified cross-validation with seed 42 and ROC-AUC.
+
+ROC-AUC evaluates ranking across thresholds and is suitable for the imbalanced target.
+
+### Random Forest GridSearchCV
+
+- n_estimators: 100, 200, 300
+- max_depth: 5, 10, None
+- Nine combinations and 45 CV fits.
+- Best parameters: {'max_depth': 5, 'n_estimators': 300}
+- Best CV ROC-AUC: 0.7609
+- Tuned OOB accuracy: 0.9034
+
+### XGBoost RandomizedSearchCV
+
+- Fifteen sampled combinations.
+- Seventy-five CV fits.
+- Random seed: 42.
+- Best parameters: {'subsample': 0.7, 'n_estimators': 150, 'min_child_weight': 3, 'max_depth': 4, 'learning_rate': 0.01, 'colsample_bytree': 0.7}
+- Best CV ROC-AUC: 0.7663
+
+### Model comparison
+
+| Model | Train_AUC | CV_AUC | CV_Std | Accuracy | Precision | Recall | F1 | ROC_AUC | TN | FP | FN | TP |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Logistic Regression (untuned) | 0.7892 | 0.7624 | 0.0248 | 0.9137 | 0.9000 | 0.2118 | 0.3429 | 0.7912 | 713 | 2 | 67 | 18 |
+| Random Forest (tuned) | 0.8589 | 0.7609 | 0.0286 | 0.9125 | 1.0000 | 0.1765 | 0.3000 | 0.7848 | 715 | 0 | 70 | 15 |
+| XGBoost (tuned) | 0.8463 | 0.7663 | 0.0294 | 0.9125 | 1.0000 | 0.1765 | 0.3000 | 0.7879 | 715 | 0 | 70 | 15 |
+
+Champion: **XGBoost (tuned)**
+
+The champion is selected using mean training CV ROC-AUC. The untuned baseline is retained as a candidate because tuning does not guarantee improvement.
+
+## 4. Cost-sensitive threshold optimization
+
+- False positive cost: INR 15.
+- False negative cost: INR 120.
+- Total cost = 15 x FP + 120 x FN.
+
+| Threshold | Precision | Recall | F1 | TN | FP | FN | TP | Cost_INR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0.2000 | 0.4500 | 0.4235 | 0.4364 | 671 | 44 | 49 | 36 | 6540 |
+| 0.3000 | 0.7097 | 0.2588 | 0.3793 | 706 | 9 | 63 | 22 | 7695 |
+| 0.4000 | 1.0000 | 0.2118 | 0.3495 | 715 | 0 | 67 | 18 | 8040 |
+| 0.5000 | 1.0000 | 0.1765 | 0.3000 | 715 | 0 | 70 | 15 | 8400 |
+
+Selected RISK_THRESHOLD: **0.2**
+
+- Baseline cost: INR 8070
+- Champion cost: INR 6540
+- Difference in cost: INR 1530
+
+The lowest-cost threshold is selected from the four required candidates. Ties favour the lower threshold.
+
+The test set was used for threshold selection as required by the assessment. Therefore the selected-threshold test metrics are not an unbiased final evaluation. Production thresholds should be selected on validation data and tested on an untouched holdout.
+
+## 5. L1 versus L2 regularization
+
+Both models use standardized features, the liblinear solver and C=1.0.
+
+| Penalty | C | Zero_coefficients | Nonzero_coefficients | Accuracy | Precision | Recall | F1 | ROC_AUC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| L1 | 1.0000 | 10 | 30 | 0.9137 | 0.9000 | 0.2118 | 0.3429 | 0.7928 |
+| L2 | 1.0000 | 0 | 40 | 0.9137 | 0.9000 | 0.2118 | 0.3429 | 0.7911 |
+
+L1 zero-coefficient features: ['delivery_distance_km', 'promised_eta_min', 'actual_delivery_min', 'delay_ratio', 'value_per_item', 'cuisine_category_North Indian', 'payment_mode_Wallet', 'distance_band_Medium', 'segment_1', 'segment_2']
+
+L2 zero-coefficient features: []
+
+L1 can shrink coefficients to zero and therefore perform feature selection. L2 generally shrinks coefficients without removing them completely.
+
+## 6. Feature importance
+
+### Random Forest impurity importance
+
+| Feature | Impurity_importance |
+| --- | --- |
+| delay_min | 0.2378 |
+| delay_ratio | 0.2168 |
+| actual_delivery_min | 0.1891 |
+| restaurant_rating | 0.0479 |
+| delivery_distance_km | 0.0323 |
+| promised_eta_min | 0.0271 |
+| value_per_item | 0.0267 |
+| order_hour | 0.0247 |
+| avg_order_value_inr | 0.0229 |
+| order_value_inr | 0.0228 |
+
+### Permutation importance using ROC-AUC
+
+| Feature | Permutation_mean | Permutation_std |
+| --- | --- | --- |
+| delay_ratio | 0.0451 | 0.0166 |
+| delay_min | 0.0343 | 0.0145 |
+| restaurant_rating | 0.0287 | 0.0102 |
+| actual_delivery_min | 0.0164 | 0.0061 |
+| customer_tenure_days | 0.0030 | 0.0006 |
+| value_per_item | 0.0021 | 0.0034 |
+| orders_last_90d | 0.0011 | 0.0015 |
+| membership_level_code | 0.0008 | 0.0004 |
+| segment_1 | 0.0006 | 0.0009 |
+| order_month | 0.0005 | 0.0006 |
+
+### Comparison on the same ten features
+
+| Feature | Impurity_importance | Permutation_mean | Permutation_std |
+| --- | --- | --- | --- |
+| delay_min | 0.2378 | 0.0343 | 0.0145 |
+| delay_ratio | 0.2168 | 0.0451 | 0.0166 |
+| actual_delivery_min | 0.1891 | 0.0164 | 0.0061 |
+| restaurant_rating | 0.0479 | 0.0287 | 0.0102 |
+| delivery_distance_km | 0.0323 | -0.0016 | 0.0035 |
+| promised_eta_min | 0.0271 | -0.0014 | 0.0031 |
+| value_per_item | 0.0267 | 0.0021 | 0.0034 |
+| order_hour | 0.0247 | -0.0039 | 0.0037 |
+| avg_order_value_inr | 0.0229 | -0.0005 | 0.0031 |
+| order_value_inr | 0.0228 | -0.0001 | 0.0033 |
+
+Impurity importance measures reductions in tree-node impurity. It can favour continuous or high-cardinality variables.
+
+Permutation importance measures the change in test ROC-AUC after shuffling a feature. Near-zero or negative values may indicate noise, redundancy or sampling variability.
+
+Correlated features may share importance. Neither method establishes causality.
+
+## 7. Fairness evaluation
+
+Threshold used: 0.2
+
+| Group | Orders | Actual_positives | Predicted_risky | True_positives | Risky_share | Recall | Precision |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Metro | 634 | 67 | 57 | 27 | 0.0899 | 0.4030 | 0.4737 |
+| Tier-2 | 166 | 18 | 23 | 9 | 0.1386 | 0.5000 | 0.3913 |
+
+### Absolute Metro versus Tier-2 gaps
+
+- Risky_share: 4.86 percentage points
+- Recall: 9.70 percentage points
+- Precision: 8.24 percentage points
+
+Different predicted-risk rates can reflect differences in actual refund prevalence, model error or both. These metrics do not establish that the model is fair.
+
+Mitigation: examine group-specific errors, collect representative data, evaluate models with and without location-related features, and validate any mitigation on fresh data.
+
+High-risk predictions must be reviewed by human support staff and must not automatically deny legitimate refunds.
+
+Only city-tier groups were evaluated here. Other fairness dimensions remain unverified.
+
+## 8. Champion model artifact
+
+- models/model_v2.pkl
+- Model: XGBoost (tuned)
+- Threshold: 0.2
+- Test ROC-AUC: 0.7879
+- Test F1: 0.4364
+- Test recall: 0.4235
+- Test precision: 0.4500
+
+All metrics were calculated from the actual synthetic dataset and fitted models.
+
+<!-- TUNING_END -->
