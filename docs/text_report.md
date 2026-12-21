@@ -93,3 +93,68 @@ Total tickets: 900.
 Number of categories: 6.
 
 Balanced classes: True.
+
+<!-- TFIDF_START -->
+## TF-IDF logistic regression classifier
+
+### Experimental setup
+
+- Stratified 80/20 train-test split.
+- Random seed: 42.
+- Training tickets: 720.
+- Testing tickets: 180.
+- TF-IDF uses unigrams and bigrams.
+- Vocabulary fitted on training data only.
+- Logistic regression with C=1.0.
+- Training vocabulary: 835.
+
+### Test performance
+
+- Accuracy: 0.966667
+- Macro F1: 0.966744
+- Required macro F1: 0.85
+- Target achieved: True
+
+### Per-class metrics
+
+| category | precision | recall | f1-score | support |
+| --- | --- | --- | --- | --- |
+| app_or_account | 0.966667 | 0.966667 | 0.966667 | 30.0 |
+| food_quality | 1.0 | 0.966667 | 0.983051 | 30.0 |
+| late_delivery | 0.966667 | 0.966667 | 0.966667 | 30.0 |
+| payment_failure | 0.9375 | 1.0 | 0.967742 | 30.0 |
+| refund_status | 0.935484 | 0.966667 | 0.95082 | 30.0 |
+| wrong_or_missing_item | 1.0 | 0.933333 | 0.965517 | 30.0 |
+
+### Confusion matrix
+
+Rows represent actual categories. Columns represent predicted categories.
+
+| actual_category | app_or_account | food_quality | late_delivery | payment_failure | refund_status | wrong_or_missing_item |
+| --- | --- | --- | --- | --- | --- | --- |
+| app_or_account | 29 | 0 | 0 | 1 | 0 | 0 |
+| food_quality | 0 | 29 | 0 | 0 | 1 | 0 |
+| late_delivery | 1 | 0 | 29 | 0 | 0 | 0 |
+| payment_failure | 0 | 0 | 0 | 30 | 0 | 0 |
+| refund_status | 0 | 0 | 0 | 1 | 29 | 0 |
+| wrong_or_missing_item | 0 | 0 | 1 | 0 | 1 | 28 |
+
+### Misclassified examples
+
+Total incorrect predictions: 6.
+
+| ticket_id | ticket_text | category | predicted_category | confidence | correct |
+| --- | --- | --- | --- | --- | --- |
+| T0273 | the masala dosa I paid for is missing in the delivery, also I was promised a refund but nothing has come back to my account | wrong_or_missing_item | refund_status | 0.402285 | False |
+| T0547 | refund shows processed but I have not received it in my bank, also transaction declined error but balance reduced, thanks | refund_status | payment_failure | 0.409872 | False |
+| T0177 | MY COLD COFFEE WAS NOT IN THE PACKAGE AT ALL, ALSO THE DELIVERY PARTNER IS TAKING FOREVER AND THE TRACKER IS STUCK order #ORD000288 @support #worstservice | wrong_or_missing_item | late_delivery | 0.456753 | False |
+| T0646 | The food was cold and tasted stale when it arrived, also i was promised a refund but nothing has come back to my account, this is urgent!!! | food_quality | refund_status | 0.445968 | False |
+| T0091 | the delivery partner is taking forever and the tracker is stuck, also the promo code field does not load and the screen goes blank | late_delivery | app_or_account | 0.504874 | False |
+
+The dataset contains synthetic complaints. Repeated templates may make classification easier than real customer support messages.
+
+The same ticket split will be used for the MiniLM and PyTorch classifier.
+
+Classifier confidence is a model probability and is not guaranteed to be calibrated.
+
+<!-- TFIDF_END -->
