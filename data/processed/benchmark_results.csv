@@ -1,0 +1,11 @@
+metric,value
+single_predictions,100.0
+single_average_ms,38.233915999298915
+single_median_ms,31.069250020664185
+single_p95_ms,63.12689000042154
+batch_orders,4000.0
+batch_total_ms,77.99559994600713
+batch_per_order_ms,0.019498899986501783
+per_order_speedup,1960.8242529458864
+consistency_passed,20.0
+maximum_difference,0.0

@@ -559,3 +559,66 @@ Latency: 2.803 ms
   "passed": true
 }
 ```
+
+
+<!-- BENCHMARK_START -->
+
+## Single versus batch prediction benchmark
+
+### Methodology
+
+- Model version: v2
+- Random seed: 42
+- Timing method: Python perf_counter.
+- Individual predictions: 100 sampled orders.
+- Batch predictions: all 4000 cleaned orders.
+- Model warm-up performed before measurement.
+- Timings include feature preparation and prediction.
+- Measurements are from the local machine.
+- HTTP overhead is excluded from this benchmark.
+
+### Actual benchmark results
+
+| Metric | Measured result |
+|---|---:|
+| Individual predictions | 100 |
+| Average single prediction | 38.2339 ms |
+| Median single prediction | 31.0693 ms |
+| P95 single prediction | 63.1269 ms |
+| Batch orders | 4000 |
+| Total batch prediction time | 77.9956 ms |
+| Batch time per order | 0.019499 ms |
+| Per-order speedup | 1960.82x |
+| Consistency checks passed | 20/20 |
+| Maximum probability difference | 0.000000000000 |
+
+### Consistency validation
+
+Twenty sampled orders were compared against their
+corresponding batch predictions using order_id.
+
+The in-memory probability tolerance was 1e-9.
+
+Detailed results are stored in:
+
+- data/processed/benchmark_results.csv
+- data/processed/benchmark_consistency.csv
+
+### When to use each approach
+
+Single prediction is suitable for real-time customer
+support requests involving one order.
+
+Batch prediction is suitable for scheduled refund-risk
+screening across thousands of orders.
+
+Batch processing reduces repeated feature-preparation
+and prediction overhead when measured speedup exceeds 1.
+
+Both approaches use the same model version and should
+produce equivalent probabilities for identical inputs.
+
+Results depend on hardware, software versions and
+system workload.
+
+<!-- BENCHMARK_END -->
