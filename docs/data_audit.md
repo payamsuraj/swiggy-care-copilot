@@ -120,3 +120,44 @@ refund_requested          0
 - Raw source files are preserved without modification.
 
 All numerical results were calculated from the generated datasets.
+
+## 8. Data cleaning and validation
+
+| Metric | Actual result |
+|---|---:|
+| Original rows | 4080 |
+| Duplicates removed | 80 |
+| Cleaned rows | 4000 |
+| Cleaned columns | 22 |
+| Missing ratings imputed | 165 |
+| Missing ages imputed | 189 |
+| Rating median | 4.1000 |
+| Age median | 41.0000 |
+| Order value Q1 | 245.0000 |
+| Order value Q3 | 429.0000 |
+| High-value IQR threshold | 705.0000 |
+| High-value outliers flagged | 410 |
+| Remaining missing values | 0 |
+| Unique order IDs | 4000 |
+| Refund requests retained | 427 |
+
+### Cleaning decisions
+
+- Exact duplicate rows were removed to avoid double counting.
+- Dates were parsed explicitly using DD-MM-YYYY.
+- Restaurant ratings and customer ages were imputed using their respective medians.
+- Median imputation is less sensitive to extreme values than mean imputation.
+- High order values were identified using Q3 + 1.5 x IQR.
+- High-value orders were retained and flagged instead of being deleted.
+- The refund target was not modified.
+- All raw source files remain unchanged.
+- Cleaned data is saved in data/processed/orders_clean.csv.
+
+### Methodological limitation
+
+Cleaning statistics were calculated using the complete deduplicated dataset before the train-test split, as an assessment simplification. In production, imputation and outlier thresholds should be fitted using training data only and reused for validation and inference.
+
+### Validation result
+
+All cleaning assertions passed.
+
