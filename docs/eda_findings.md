@@ -127,3 +127,76 @@ These are descriptive comparisons and do not prove that the category causes refu
 - Full-dataset EDA is an assessment simplification.
 
 All numerical findings were calculated from the generated dataset.
+
+## 9. Feature engineering
+
+### Dataset validation
+
+- Input shape: (4000, 22)
+- Output shape: (4000, 40)
+- Unique orders: 4000
+- Missing values: 0
+- Refund requests: 427
+- New columns: 22
+
+### Feature definitions
+
+| Feature | Definition | Purpose |
+|---|---|---|
+| order_month | Month from order date | Seasonality |
+| order_dayofweek | Monday 0 to Sunday 6 | Weekly patterns |
+| is_weekend | Saturday or Sunday | Weekend demand |
+| delay_min | Actual minus promised time | Delivery delay |
+| delay_ratio | Delay divided by promised time | Relative delay |
+| value_per_item | Order value divided by items | Spending pattern |
+| distance_band | Manually defined distance ranges | Distance grouping |
+| membership_level_code | Basic 0, Silver 1, Gold 2 | Membership order |
+
+Negative delivery delays are retained because they represent deliveries completed before the promised time.
+
+### Distance bands
+
+| Band | Range in km | Orders |
+|---|---|---:|
+| Short | 0 to 3 | 1525 |
+| Medium | Above 3 to 6 | 1725 |
+| Long | Above 6 to 10 | 654 |
+| Very Long | Above 10 | 96 |
+
+The manually selected boundaries cover every valid non-negative delivery distance.
+
+### One-hot encoded columns
+
+- `city_tier_Metro`
+- `city_tier_Tier-2`
+- `cuisine_category_Biryani`
+- `cuisine_category_Chinese`
+- `cuisine_category_Desserts`
+- `cuisine_category_Fast Food`
+- `cuisine_category_North Indian`
+- `cuisine_category_South Indian`
+- `payment_mode_Card`
+- `payment_mode_Cash on Delivery`
+- `payment_mode_UPI`
+- `payment_mode_Wallet`
+- `weather_Clear`
+- `weather_Rain`
+
+All categories are retained using binary indicators.
+Every order has exactly one active indicator per group.
+
+### Modelling considerations
+
+- Order ID and customer ID are retained for lookup but will not be used directly as predictive features.
+- The refund target remains unchanged.
+- No feature scaling is performed in this stage.
+- Scaling will be fitted on training data only.
+- Delivery delay features are available after delivery; the model is intended for post-delivery refund-risk scoring.
+- Full-dataset category discovery is an assessment simplification. Production encoding should be fitted on training data with unknown-category handling.
+
+### Output
+
+Saved to `data/processed/orders_features.csv`.
+
+All feature validation assertions passed.
+
