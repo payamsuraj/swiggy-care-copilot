@@ -158,3 +158,101 @@ The same ticket split will be used for the MiniLM and PyTorch classifier.
 Classifier confidence is a model probability and is not guaranteed to be calibrated.
 
 <!-- TFIDF_END -->
+
+<!-- MLP_START -->
+## MiniLM embeddings and PyTorch MLP
+
+### Architecture and training
+
+- Encoder: all-MiniLM-L6-v2.
+- Embedding dimensions: 384.
+- Frozen pretrained sentence encoder.
+- Architecture: 384 -> 128 -> 64 -> 6.
+- ReLU hidden activations.
+- Dropout: 0.20.
+- Optimizer: Adam.
+- Learning rate: 0.001.
+- Weight decay: 0.0001.
+- Loss: CrossEntropyLoss on raw logits.
+- Batch size: 32.
+- Epochs: 100.
+- Random seed: 42.
+- Device: CPU.
+- Original ticket text used for semantic embeddings.
+- Identical train/test ticket IDs as TF-IDF.
+- Test evaluation uses eval mode and no_grad.
+
+### Embedding shapes
+
+- Training: (720, 384)
+- Testing: (180, 384)
+
+### Training loss
+
+| epoch | training_loss |
+| --- | --- |
+| 1 | 1.742338 |
+| 10 | 0.093118 |
+| 20 | 0.026507 |
+| 30 | 0.015957 |
+| 40 | 0.012659 |
+| 50 | 0.006934 |
+| 60 | 0.009471 |
+| 70 | 0.004186 |
+| 80 | 0.004387 |
+| 90 | 0.002642 |
+| 100 | 0.00316 |
+
+### Test performance
+
+- Accuracy: 0.977778
+- Macro F1: 0.977866
+
+### Per-class metrics
+
+| category | precision | recall | f1-score | support |
+| --- | --- | --- | --- | --- |
+| app_or_account | 0.935484 | 0.966667 | 0.95082 | 30.0 |
+| food_quality | 1.0 | 0.966667 | 0.983051 | 30.0 |
+| late_delivery | 1.0 | 0.966667 | 0.983051 | 30.0 |
+| payment_failure | 0.967742 | 1.0 | 0.983607 | 30.0 |
+| refund_status | 0.966667 | 0.966667 | 0.966667 | 30.0 |
+| wrong_or_missing_item | 1.0 | 1.0 | 1.0 | 30.0 |
+
+### Confusion matrix
+
+Rows are actual labels; columns are predictions.
+
+| actual_category | app_or_account | food_quality | late_delivery | payment_failure | refund_status | wrong_or_missing_item |
+| --- | --- | --- | --- | --- | --- | --- |
+| app_or_account | 29 | 0 | 0 | 1 | 0 | 0 |
+| food_quality | 0 | 29 | 0 | 0 | 1 | 0 |
+| late_delivery | 1 | 0 | 29 | 0 | 0 | 0 |
+| payment_failure | 0 | 0 | 0 | 30 | 0 | 0 |
+| refund_status | 1 | 0 | 0 | 0 | 29 | 0 |
+| wrong_or_missing_item | 0 | 0 | 0 | 0 | 0 | 30 |
+
+### Misclassified examples
+
+Total mistakes: 4.
+
+| ticket_id | ticket_text | category | predicted_category | confidence | correct |
+| --- | --- | --- | --- | --- | --- |
+| T0514 | cancelled my order last week and the money has not returned, also the app crashes every time I open the cart, thanks order #ORD000755 @support #worstservice | refund_status | app_or_account | 0.4981450140476227 | False |
+| T0646 | The food was cold and tasted stale when it arrived, also i was promised a refund but nothing has come back to my account, this is urgent!!! | food_quality | refund_status | 0.9680039882659912 | False |
+| T0091 | the delivery partner is taking forever and the tracker is stuck, also the promo code field does not load and the screen goes blank | late_delivery | app_or_account | 0.9079859852790833 | False |
+| T0756 | unable to update my delivery address in the application, also the wallet payment did not go through yet money is gone order #ORD001761 | app_or_account | payment_failure | 0.8568800091743469 | False |
+
+### Initial model comparison
+
+| Model | Accuracy | Macro F1 |
+| --- | --- | --- |
+| TF-IDF Logistic Regression | 0.966667 | 0.966744 |
+| MiniLM PyTorch MLP | 0.977778 | 0.977866 |
+
+Both models use the same held-out tickets.
+The synthetic dataset may contain repeated templates.
+High test performance does not establish real-world reliability.
+Detailed error comparison and routing selection follow separately.
+
+<!-- MLP_END -->
