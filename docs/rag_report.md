@@ -1,6 +1,6 @@
 # Rag Report
 
-Pending actual execution and results.
+
 
 <!-- POLICY_STORE_START -->
 # Part D - RAG Policy Retrieval
