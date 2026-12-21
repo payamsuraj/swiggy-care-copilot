@@ -1,0 +1,148 @@
+[
+  {
+    "chunk_id": "F01",
+    "text": "# Care Policy Handbook\n\n## P01 - Late Delivery Compensation\nWhen an order arrives 30 minutes or more after the promised ETA, the customer receives a 50 INR wallet credit. When it arrives 60 minutes or",
+    "policy_ids": [
+      "P01"
+    ],
+    "start": 0,
+    "end": 200
+  },
+  {
+    "chunk_id": "F02",
+    "text": " more after the promised ETA, the credit is 100 INR. Credits are added automatically within 24 hours and do not need a request.\n\n## P02 - Refund Timelines\nApproved refunds go back to the original paym",
+    "policy_ids": [
+      "P01",
+      "P02"
+    ],
+    "start": 200,
+    "end": 400
+  },
+  {
+    "chunk_id": "F03",
+    "text": "ent method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was pl",
+    "policy_ids": [
+      "P02"
+    ],
+    "start": 400,
+    "end": 600
+  },
+  {
+    "chunk_id": "F04",
+    "text": "aced.\n\n## P03 - Missing or Wrong Items\nA missing or incorrect item must be reported within 2 hours of delivery. Care will either refund the value of the affected item or arrange a replacement delivery",
+    "policy_ids": [
+      "P02",
+      "P03"
+    ],
+    "start": 600,
+    "end": 800
+  },
+  {
+    "chunk_id": "F05",
+    "text": ", whichever the customer prefers.\n\n## P04 - Food Quality Complaints\nComplaints about cold, stale, spilled or unhygienic food must be raised within 1 hour of delivery. Verified complaints receive a ref",
+    "policy_ids": [
+      "P03",
+      "P04"
+    ],
+    "start": 800,
+    "end": 1000
+  },
+  {
+    "chunk_id": "F06",
+    "text": "und of up to 100 percent of the affected item value and the restaurant is flagged for review.\n\n## P05 - Failed Payments with Amount Deducted\nIf money is deducted but the order is not confirmed, the am",
+    "policy_ids": [
+      "P04",
+      "P05"
+    ],
+    "start": 1000,
+    "end": 1200
+  },
+  {
+    "chunk_id": "F07",
+    "text": "ount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference.\n\n## P06 - Cash on Delivery Rules\nCash ",
+    "policy_ids": [
+      "P05",
+      "P06"
+    ],
+    "start": 1200,
+    "end": 1400
+  },
+  {
+    "chunk_id": "F08",
+    "text": "on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option.\n\n## P07 - Order Cancellation\nAn",
+    "policy_ids": [
+      "P06",
+      "P07"
+    ],
+    "start": 1400,
+    "end": 1600
+  },
+  {
+    "chunk_id": "F09",
+    "text": " order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is pic",
+    "policy_ids": [
+      "P07"
+    ],
+    "start": 1600,
+    "end": 1800
+  },
+  {
+    "chunk_id": "F10",
+    "text": "ked up it cannot be cancelled.\n\n## P08 - Promo Codes and Discounts\nOnly one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not co",
+    "policy_ids": [
+      "P07",
+      "P08"
+    ],
+    "start": 1800,
+    "end": 2000
+  },
+  {
+    "chunk_id": "F11",
+    "text": "mbinable with wallet cashback offers.\n\n## P09 - Account and Mobile Number Changes\nThe registered mobile number can be changed from the account settings after verifying a one-time password sent to the ",
+    "policy_ids": [
+      "P08",
+      "P09"
+    ],
+    "start": 2000,
+    "end": 2200
+  },
+  {
+    "chunk_id": "F12",
+    "text": "existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification.\n\n## P10 - App Problems\nFor crashes, freezing or blank screens, customers should update",
+    "policy_ids": [
+      "P09",
+      "P10"
+    ],
+    "start": 2200,
+    "end": 2400
+  },
+  {
+    "chunk_id": "F13",
+    "text": " the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number.\n\n## P11 - Gold Membership Benefits\nGold members get free delive",
+    "policy_ids": [
+      "P10",
+      "P11"
+    ],
+    "start": 2400,
+    "end": 2600
+  },
+  {
+    "chunk_id": "F14",
+    "text": "ry on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days.\n\n## P12 - Escalation\nA ticket that stays unresolved for",
+    "policy_ids": [
+      "P11",
+      "P12"
+    ],
+    "start": 2600,
+    "end": 2800
+  },
+  {
+    "chunk_id": "F15",
+    "text": " 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection.\n",
+    "policy_ids": [
+      "P12"
+    ],
+    "start": 2800,
+    "end": 2976
+  }
+]
