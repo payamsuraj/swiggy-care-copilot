@@ -358,3 +358,71 @@ def run_text_preprocessing():
 
 if __name__ == "__main__":
     run_text_preprocessing()
+
+
+
+# Ticket classification inference
+
+from functools import lru_cache
+from pathlib import Path
+
+
+@lru_cache(maxsize=1)
+def load_ticket_classifier():
+    import torch
+    from sentence_transformers import SentenceTransformer
+    from src.text_mlp import TicketMLP
+
+    root = Path(__file__).resolve().parents[1]
+
+    checkpoint = torch.load(
+        root / "models" / "ticket_mlp_v1.pt",
+        map_location="cpu",
+        weights_only=True,
+    )
+
+    encoder = SentenceTransformer(
+        checkpoint["encoder_name"],
+        device="cpu",
+    )
+
+    model = TicketMLP(
+        input_dim=checkpoint["input_dim"],
+        num_classes=checkpoint["num_classes"],
+    )
+
+    model.load_state_dict(checkpoint["state_dict"])
+    model.eval()
+
+    return encoder, model, checkpoint["classes"]
+
+
+def classify_ticket(text):
+    import torch
+
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("Ticket text must not be empty.")
+
+    encoder, model, classes = load_ticket_classifier()
+
+    embedding = encoder.encode(
+        [text.strip()],
+        normalize_embeddings=True,
+        convert_to_numpy=True,
+        show_progress_bar=False,
+    )
+
+    features = torch.tensor(
+        embedding,
+        dtype=torch.float32,
+    )
+
+    with torch.no_grad():
+        logits = model(features)
+        probabilities = torch.softmax(logits, dim=1)
+        confidence, prediction = probabilities.max(dim=1)
+
+    return {
+        "category": classes[prediction.item()],
+        "confidence": float(confidence.item()),
+    }

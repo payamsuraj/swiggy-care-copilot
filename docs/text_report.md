@@ -256,3 +256,69 @@ High test performance does not establish real-world reliability.
 Detailed error comparison and routing selection follow separately.
 
 <!-- MLP_END -->
+
+<!-- FINAL_COMPARISON_START -->
+## Final classifier comparison
+
+- TF-IDF macro F1: 0.966744
+- MiniLM MLP macro F1: 0.977866
+- TF-IDF errors: 6
+- MLP errors: 4
+- Selected model: MiniLM PyTorch MLP
+
+### Per-category performance
+
+| Category | TF-IDF F1 | MLP F1 | MLP improvement |
+| --- | --- | --- | --- |
+| app_or_account | 0.966667 | 0.95082 | -0.015847 |
+| food_quality | 0.983051 | 0.983051 | 0.0 |
+| late_delivery | 0.966667 | 0.983051 | 0.016384 |
+| payment_failure | 0.967742 | 0.983607 | 0.015865 |
+| refund_status | 0.95082 | 0.966667 | 0.015847 |
+| wrong_or_missing_item | 0.965517 | 1.0 | 0.034483 |
+
+### Five distinct misclassified tickets
+
+Errors from the better model are selected first.
+Remaining examples come from the other model.
+
+| Ticket ID | Ticket text | Actual | TF-IDF prediction | MLP prediction | TF-IDF confidence | MLP confidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| T0514 | cancelled my order last week and the money has not returned, also the app crashes every time I open the cart, thanks order #ORD000755 @support #worstservice | refund_status | refund_status | app_or_account | 0.374488 | 0.498145 |
+| T0646 | The food was cold and tasted stale when it arrived, also i was promised a refund but nothing has come back to my account, this is urgent!!! | food_quality | refund_status | refund_status | 0.445968 | 0.968004 |
+| T0091 | the delivery partner is taking forever and the tracker is stuck, also the promo code field does not load and the screen goes blank | late_delivery | app_or_account | app_or_account | 0.504874 | 0.907986 |
+| T0756 | unable to update my delivery address in the application, also the wallet payment did not go through yet money is gone order #ORD001761 | app_or_account | payment_failure | payment_failure | 0.442426 | 0.85688 |
+| T0273 | the masala dosa I paid for is missing in the delivery, also I was promised a refund but nothing has come back to my account | wrong_or_missing_item | refund_status | wrong_or_missing_item | 0.402285 | 0.864735 |
+
+### Error analysis
+
+- T0514: Actual category is refund_status. MLP confused the ticket with app_or_account.
+- T0646: Actual category is food_quality. TF-IDF confused the ticket with refund_status; MLP confused the ticket with refund_status.
+- T0091: Actual category is late_delivery. TF-IDF confused the ticket with app_or_account; MLP confused the ticket with app_or_account.
+- T0756: Actual category is app_or_account. TF-IDF confused the ticket with payment_failure; MLP confused the ticket with payment_failure.
+- T0273: Actual category is wrong_or_missing_item. TF-IDF confused the ticket with refund_status.
+
+Possible causes include overlapping complaint vocabulary, multiple intents in one ticket and ambiguous wording. These are hypotheses rather than proven causal explanations.
+
+### Routing decision
+
+MiniLM PyTorch MLP achieved the higher macro F1 on the shared test split.
+The deployed classifier uses MiniLM and the trained MLP.
+The encoder and classifier are cached to avoid repeated loading.
+Model selection used the test split, which may introduce optimistic selection bias.
+Synthetic ticket templates may not represent real complaints.
+Confidence scores are not calibrated guarantees of correctness.
+Ambiguous or consequential tickets should receive human review.
+
+### Inference validation
+
+| Query | Expected | Predicted | Confidence | Passed |
+| --- | --- | --- | --- | --- |
+| My food arrived very late | late_delivery | late_delivery | 0.984967 | True |
+| My order is missing two items | wrong_or_missing_item | wrong_or_missing_item | 0.999962 | True |
+| Money deducted but payment failed | payment_failure | payment_failure | 0.99991 | True |
+| Where is my refund | refund_status | refund_status | 0.999995 | True |
+| The food was cold and spoiled | food_quality | food_quality | 0.999994 | True |
+| I cannot log into my account | app_or_account | app_or_account | 0.999697 | True |
+
+<!-- FINAL_COMPARISON_END -->
